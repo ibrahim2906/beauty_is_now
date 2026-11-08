@@ -1,4 +1,4 @@
-// beauty_is_now 1.3.0 - standalone DartPad demo
+// beauty_is_now 1.4.0 - standalone DartPad demo
 //
 // DartPad only supports a small, pre-approved set of pub.dev packages, so it
 // cannot import beauty_is_now directly. This file inlines the package sources
@@ -664,6 +664,14 @@ class BeautyNavBar extends StatefulWidget {
   /// Corner radius of the active floating pill. Defaults to `22.0`.
   final double pillRadius;
 
+  /// How far the active pill grows beyond its resting bounds in every
+  /// direction while it is being dragged. Defaults to `8.0`.
+  ///
+  /// The pill expands both horizontally and vertically by this amount, then
+  /// eases back to its resting size when released. Set to `0` to keep the
+  /// pill at its resting bounds (the drag scale still applies).
+  final double dragExpand;
+
   /// Scale applied to the whole navigation bar while its pill is being
   /// dragged. Defaults to `1.03`.
   ///
@@ -736,6 +744,7 @@ class BeautyNavBar extends StatefulWidget {
     this.height = 64.0,
     this.containerRadius = 28.0,
     this.pillRadius = 22.0,
+    this.dragExpand = 8.0,
     this.dragBarScale = 1.03,
     this.dragBarScaleDuration = const Duration(milliseconds: 240),
     this.backgroundColor,
@@ -816,6 +825,7 @@ class _BeautyNavBarState extends State<BeautyNavBar> {
           final double baseX =
               hasSelection ? (widget.currentIndex * tabWidth) : -tabWidth * 2;
           final double pillX = _dragging ? _dragX : baseX;
+          final double dragExpand = widget.dragExpand;
 
           return SizedBox(
             height: widget.height,
@@ -843,10 +853,10 @@ class _BeautyNavBarState extends State<BeautyNavBar> {
                       ? Duration.zero
                       : const Duration(milliseconds: 450),
                   curve: _springCurve,
-                  left: pillX,
-                  top: _dragging ? -7 : 5,
-                  bottom: _dragging ? -7 : 5,
-                  width: tabWidth,
+                  left: _dragging ? pillX - dragExpand : pillX,
+                  top: _dragging ? -dragExpand : 5,
+                  bottom: _dragging ? -dragExpand : 5,
+                  width: _dragging ? tabWidth + dragExpand * 2 : tabWidth,
                   child: AnimatedOpacity(
                     opacity: (hasSelection || _dragging) ? 1.0 : 0.0,
                     duration: const Duration(milliseconds: 200),
@@ -856,7 +866,7 @@ class _BeautyNavBarState extends State<BeautyNavBar> {
                       curve: Curves.easeOutCubic,
                       child: Container(
                         margin: EdgeInsets.symmetric(
-                          horizontal: _dragging ? 3 : 5,
+                          horizontal: _dragging && dragExpand > 0 ? 1 : 5,
                           vertical: 1,
                         ),
                         decoration: BoxDecoration(
@@ -1169,9 +1179,9 @@ class _DartPadDemoScreenState extends State<_DartPadDemoScreen> {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'Pull the pill horizontally. The whole bar grows smoothly '
-                    'by 3% while dragging and eases back to its resting size '
-                    'when you release it.',
+                    'Pull the pill horizontally. The pill expands in every '
+                    'direction while the whole bar grows smoothly by 3%, then '
+                    'both ease back to their resting sizes when you release.',
                     style: TextStyle(
                       fontSize: 13,
                       height: 1.4,

@@ -180,5 +180,53 @@ void main() {
         1.0,
       );
     });
+
+    testWidgets('expands the pill horizontally while dragging', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Center(
+              child: SizedBox(
+                width: 320,
+                child: BeautyNavBar(
+                  currentIndex: 0,
+                  onChanged: (_) {},
+                  items: const [
+                    BeautyNavItem(label: 'Home', icon: Icons.home),
+                    BeautyNavItem(label: 'Search', icon: Icons.search),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      final double restingWidth = tester
+          .widget<AnimatedPositioned>(find.byType(AnimatedPositioned))
+          .width!;
+      expect(restingWidth, 160.0);
+
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.byType(BeautyNavBar)),
+      );
+      await gesture.moveBy(const Offset(40, 0));
+      await tester.pump();
+
+      final double draggingWidth = tester
+          .widget<AnimatedPositioned>(find.byType(AnimatedPositioned))
+          .width!;
+      expect(draggingWidth, greaterThan(restingWidth));
+
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      final double releasedWidth = tester
+          .widget<AnimatedPositioned>(find.byType(AnimatedPositioned))
+          .width!;
+      expect(releasedWidth, restingWidth);
+    });
   });
 }

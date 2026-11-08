@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## 1.4.0
+
+* `BeautyNavBar`'s active pill now grows horizontally as well as vertically while being dragged, then smoothly eases back to its resting size on release.
+* Added `dragExpand` (default `8.0`) to `BeautyNavBar` to control how far the pill expands beyond its resting bounds in every direction. Set it to `0` to disable the expansion.
+
 ## 1.3.0
 
 * `BeautyNavBar` and `BeautySegmentedBar` now smoothly grow while their pill is being dragged and ease back to their resting size on release.

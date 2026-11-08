@@ -17,7 +17,7 @@ Engineered with zero third-party dependencies, 100% pure Flutter, full Light & D
 - 🎛️ **BeautySegmentedBar**: Interactive fluid segmented bar with spring drag physics, touch scale expansion, whole-bar growth while dragging, adaptive light/dark theming, and full RTL (Right-to-Left) support.
 - 🎚️ **Deep Customization**: Control every dimension (width, maxWidth, height, pill padding, segment padding, corner radius, border widths), typography (text styles, icon size and spacing), drag physics and animation timing.
 - 🪟 **BeautyWindow & showBeautyWindow**: Glassmorphic modal window with a swipe-down-to-dismiss handle, circular close 'X' button, vibrant blue checkmark button, and smooth entrance transitions.
-- 🧭 **BeautyNavBar**: Sleek draggable floating navigation bar with spring physics, active pill expansion and a subtle whole-bar scale-up during gestures, and haptic feedback.
+- 🧭 **BeautyNavBar**: Sleek draggable floating navigation bar with spring physics, active pill expansion in both axes, a subtle whole-bar scale-up during gestures, and haptic feedback.
 - 🌓 **Adaptive Theming**: Automatically adapts to Light and Dark modes without any extra configuration.
 - ⚡ **Zero External Dependencies**: Pure Flutter framework widgets with Cupertino icons and Material Design.
 - 📱 **All Platforms Supported**: Android, iOS, Web, Windows, macOS, Linux.
@@ -44,7 +44,7 @@ Open your project's terminal and run:
 flutter pub add beauty_is_now
 ```
 
-*(This automatically adds `beauty_is_now: ^1.3.0` to your `pubspec.yaml`)*
+*(This automatically adds `beauty_is_now: ^1.4.0` to your `pubspec.yaml`)*
 
 ---
 
@@ -205,7 +205,27 @@ class _HomeScreenState extends State<HomeScreen> {
 }
 ```
 
-While you pull the pill, the whole bar smoothly grows by a few percent and eases back to its resting size on release. Tune the effect with `dragBarScale` (default `1.03`) and `dragBarScaleDuration` (default `240ms`), or disable it with `dragBarScale: 1.0`.
+While you pull the pill, it expands in every direction and the whole bar smoothly grows by a few percent, then both ease back to their resting sizes on release. Tune the pill expansion with `dragExpand` (default `8.0`, set `0` to disable) and the bar scale with `dragBarScale` (default `1.03`) and `dragBarScaleDuration` (default `240ms`), or disable the bar scale with `dragBarScale: 1.0`.
+
+### `BeautyNavBar` property reference
+
+| Property | Type | Default | Description |
+| --- | --- | --- | --- |
+| `items` | `List<BeautyNavItem>` | — | Navigation destinations. |
+| `currentIndex` | `int` | — | Index of the selected item. |
+| `onChanged` | `ValueChanged<int>` | — | Fired on tap or drag drop. |
+| `height` | `double` | `64.0` | Height of the bar. |
+| `containerRadius` / `pillRadius` | `double` | `28.0` / `22.0` | Corner radii of the track and pill. |
+| `dragExpand` | `double` | `8.0` | How far the pill expands in every direction while dragging (`0` disables it). |
+| `dragBarScale` | `double` | `1.03` | Scale of the whole bar while dragging (`1.0` disables it). |
+| `dragBarScaleDuration` | `Duration` | `240ms` | Duration of the bar grow/shrink animation. |
+| `width` / `alignment` | `double?` / `AlignmentGeometry` | `null` / `Alignment.center` | Optional fixed width and alignment. |
+| `backgroundColor` / `borderColor` | `Color?` | theme adaptive | Track background and border. |
+| `pillColor` / `activeColor` / `inactiveColor` | `Color?` | theme adaptive | Pill and icon colors. |
+| `pillShadow` / `containerShadow` | `List<BoxShadow>?` | theme adaptive | Custom elevation for the pill and track. |
+| `customIconBuilder` | `Widget? Function(...)` | `null` | Custom icon/badge rendering. |
+| `enableHaptics` | `bool` | `true` | Haptic feedback on taps and drag transitions. |
+| `margin` | `EdgeInsetsGeometry?` | `null` | Optional outer margin. |
 
 ---
 
