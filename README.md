@@ -56,7 +56,7 @@ Open your project's terminal and run:
 flutter pub add beauty_is_now
 ```
 
-*(This automatically adds `beauty_is_now: ^1.5.1` to your `pubspec.yaml`)*
+*(This automatically adds `beauty_is_now: ^1.5.2` to your `pubspec.yaml`)*
 
 ---
 
@@ -374,7 +374,7 @@ Call `controller.open()` / `controller.close()` whenever you want, and dispose t
 GlassPopupMenuButton(
   size: 52,
   style: const GlassMenuStyle(
-    speed: 0.5, // 2x slower animation
+    speed: 0.5, // slower animation
     menuWidth: 240, // menu width
     alignment: GlassMenuAlignment.right, // anchor menu to the right
   ),
@@ -391,7 +391,7 @@ GlassPopupMenuButton(
 | Change button size or shape | `GlassPopupMenuButton(size: 52)` or `width: 170, height: 56, borderRadius: 20` |
 | Replace the three dots | `icon: Icon(Icons.more_horiz)` |
 | Change menu width, rows or radius | `GlassMenuStyle(menuWidth: 240, rowHeight: 44, menuRadius: 28)` |
-| Change animation speed | `GlassMenuStyle(speed: 0.5)` for slower, `2.0` for faster |
+| Change animation speed | Default is `0.7`; use `GlassMenuStyle(speed: 0.5)` for slower, `1.0` for the reference speed, `2.0` for faster |
 | Change backdrop blur | `GlassMenuStyle(blurSigma: 10)` |
 | Anchor the menu to a side | `GlassMenuStyle(alignment: GlassMenuAlignment.left)` |
 | Use custom colours | `GlassMenuStyle(menuColor: ..., buttonColor: ..., labelColor: ...)` |

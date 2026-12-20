@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## 1.5.2
+
+* Changed the default value of `GlassMenuStyle.speed` from `1.0` to `0.7` for a smoother pop-up menu animation. You can still pass `speed: 1.0` for the previous speed or any other positive value.
+
 ## 1.5.1
 
 * Simplified the pop-up menu README guide with a ready-to-run copy-paste example, short customization steps and a compact options table.

@@ -50,7 +50,7 @@ class GlassMenuStyle {
     this.blurSigma = 16,
     this.pressScale = 1.48,
     this.screenMargin = 8,
-    this.speed = 1.0,
+    this.speed = 0.7,
     this.alignment = GlassMenuAlignment.auto,
     this.quality = GlassMenuQuality.auto,
     this.menuColor,
@@ -91,7 +91,8 @@ class GlassMenuStyle {
   /// Minimum distance between the menu and the screen edges.
   final double screenMargin;
 
-  /// 1 = video speed, 0.5 = twice as slow, 2 = twice as fast.
+  /// Animation speed. Defaults to 0.7; 1 = reference speed,
+  /// 0.5 = twice as slow, 2 = twice as fast.
   final double speed;
   final GlassMenuAlignment alignment;
 

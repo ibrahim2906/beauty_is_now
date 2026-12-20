@@ -345,6 +345,8 @@ void main() {
       expect(copy.speed, 0.5);
       expect(copy.fontSize, 15);
 
+      expect(const GlassMenuStyle().speed, 0.7);
+
       final light = style.resolve(Brightness.light);
       final dark = style.resolve(Brightness.dark);
       expect(light.menuColor, isNot(dark.menuColor));
