@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## 1.5.1
+
+* Simplified the pop-up menu README guide with a ready-to-run copy-paste example, short customization steps and a compact options table.
+* README preview images now jump to their widget sections inside the README instead of opening GitHub.
+
 ## 1.5.0
 
 * Added the Apple-style liquid-glass pop-up menu:
