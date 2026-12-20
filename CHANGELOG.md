@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file.
 
+## 1.5.0
+
+* Added the Apple-style liquid-glass pop-up menu:
+  * `GlassPopupMenu` — turns any widget into a menu trigger that lifts on press, morphs into a frosted-glass menu with blur-in content and a white flash, then collapses back on dismiss.
+  * `GlassPopupMenuButton` — ready-made frosted-glass trigger button (circle, pill or rounded rectangle, with optional custom icon/label).
+  * `GlassMenuController` — open and close the menu from code.
+  * `GlassMenuItem`, `GlassMenuDivider` and `GlassMenuEntry` — menu rows with icons, destructive styling, dividers and values.
+  * `GlassMenuStyle`, `GlassMenuAlignment`, `GlassMenuQuality` and `ResolvedGlassStyle` — full layout, colour, motion and performance customisation.
+  * `GlassMenuButton`, `GlassMenuDots` and `GlassSurface` — the underlying glass button and frosted surface, also exported for standalone use.
+* Added the `assets/popup_menu.gif` preview and a "Liquid Glass Pop-up Menu" usage guide in the README.
+* README preview images now link directly to the source code of each widget.
+* Added a pop-up menu demo to the example app.
+
 ## 1.4.0
 
 * `BeautyNavBar`'s active pill now grows horizontally as well as vertically while being dragged, then smoothly eases back to its resting size on release.

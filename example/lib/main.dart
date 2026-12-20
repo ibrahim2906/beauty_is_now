@@ -17,7 +17,8 @@ class _BeautyDemoAppState extends State<BeautyDemoApp> {
 
   void _toggleTheme() {
     setState(() {
-      _themeMode = _themeMode == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark;
+      _themeMode =
+          _themeMode == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark;
     });
   }
 
@@ -71,8 +72,30 @@ class _ShowcaseScreenState extends State<ShowcaseScreen> {
   int _selectedSegment = 0;
   int _selectedFilter = 0;
   int _currentNavIndex = 0;
+  String _lastMenuSelection = '-';
 
   final List<String> _segmentItems = ['Dashboard', 'Activity', 'Settings'];
+
+  static const List<GlassMenuEntry> _menuItems = [
+    GlassMenuItem(
+      label: 'Heart',
+      icon: Icons.favorite_rounded,
+      iconColor: Color(0xFFFF3B30),
+    ),
+    GlassMenuItem(label: 'Flame', icon: Icons.local_fire_department_rounded),
+    GlassMenuItem(label: 'Music', icon: Icons.music_note_rounded),
+    GlassMenuDivider(),
+    GlassMenuItem(
+      label: 'Trash',
+      icon: Icons.delete_rounded,
+      destructive: true,
+    ),
+    GlassMenuItem(
+      label: 'Flag',
+      icon: Icons.flag_rounded,
+      iconColor: Color(0xFFFF9500),
+    ),
+  ];
 
   void _openDemoWindow() {
     showBeautyWindow(
@@ -126,7 +149,8 @@ class _ShowcaseScreenState extends State<ShowcaseScreen> {
             ),
             child: const Row(
               children: [
-                Icon(Icons.info_outline_rounded, color: Colors.blueAccent, size: 20),
+                Icon(Icons.info_outline_rounded,
+                    color: Colors.blueAccent, size: 20),
                 SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -177,7 +201,8 @@ class _ShowcaseScreenState extends State<ShowcaseScreen> {
                   // SECTION 1: Segmented Control
                   _buildSectionHeader(
                     title: '1. Fluid Segmented Bar',
-                    subtitle: 'Drag or tap with spring physics and scale expansion.',
+                    subtitle:
+                        'Drag or tap with spring physics and scale expansion.',
                   ),
                   const SizedBox(height: 12),
                   BeautySegmentedBar.fromStrings(
@@ -258,7 +283,8 @@ class _ShowcaseScreenState extends State<ShowcaseScreen> {
                   ),
                   const SizedBox(height: 12),
                   Container(
-                    padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+                    padding: const EdgeInsets.symmetric(
+                        vertical: 24, horizontal: 16),
                     decoration: BoxDecoration(
                       color: isDark
                           ? Colors.white.withValues(alpha: 0.03)
@@ -301,6 +327,69 @@ class _ShowcaseScreenState extends State<ShowcaseScreen> {
                               label: 'Profile',
                               icon: Icons.person_outline_rounded,
                               activeIcon: Icons.person_rounded,
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 36),
+
+                  // SECTION 4: Liquid Glass Pop-up Menu
+                  _buildSectionHeader(
+                    title: '4. Liquid Glass Pop-up Menu',
+                    subtitle:
+                        'Any button lifts, morphs into a frosted-glass menu, and collapses back with a white flash.',
+                  ),
+                  const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 24,
+                      horizontal: 16,
+                    ),
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? Colors.white.withValues(alpha: 0.03)
+                          : Colors.black.withValues(alpha: 0.02),
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(
+                        color: isDark ? Colors.white10 : Colors.black12,
+                      ),
+                    ),
+                    child: Column(
+                      children: [
+                        Text(
+                          'Selected: $_lastMenuSelection',
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        const SizedBox(height: 20),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            GlassPopupMenuButton(
+                              items: _menuItems,
+                              size: 52,
+                              onSelected: (item) {
+                                setState(() => _lastMenuSelection = item.label);
+                              },
+                            ),
+                            const SizedBox(width: 24),
+                            GlassPopupMenuButton(
+                              items: _menuItems,
+                              width: 150,
+                              height: 52,
+                              icon: Text(
+                                'Options',
+                                style: TextStyle(
+                                  color: isDark ? Colors.white : Colors.black,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                              onSelected: (item) {
+                                setState(() => _lastMenuSelection = item.label);
+                              },
                             ),
                           ],
                         ),
@@ -362,7 +451,8 @@ class _ShowcaseScreenState extends State<ShowcaseScreen> {
     }
   }
 
-  Widget _buildSectionHeader({required String title, required String subtitle}) {
+  Widget _buildSectionHeader(
+      {required String title, required String subtitle}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

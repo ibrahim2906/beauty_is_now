@@ -229,4 +229,128 @@ void main() {
       expect(releasedWidth, restingWidth);
     });
   });
+
+  group('GlassPopupMenu Tests', () {
+    const items = <GlassMenuEntry>[
+      GlassMenuItem(label: 'Heart', icon: Icons.favorite),
+      GlassMenuItem(label: 'Music', icon: Icons.music_note),
+      GlassMenuDivider(),
+      GlassMenuItem(label: 'Trash', icon: Icons.delete, destructive: true),
+    ];
+
+    testWidgets('opens on tap, selects an item and closes', (
+      WidgetTester tester,
+    ) async {
+      GlassMenuItem? selected;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Center(
+              child: GlassPopupMenuButton(
+                items: items,
+                onSelected: (item) => selected = item,
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(find.byType(GlassMenuButton), findsOneWidget);
+      expect(find.text('Heart'), findsNothing);
+
+      await tester.tap(find.byType(GlassPopupMenuButton));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Heart'), findsOneWidget);
+      expect(find.text('Music'), findsOneWidget);
+      expect(find.text('Trash'), findsOneWidget);
+
+      await tester.tap(find.text('Music'));
+      await tester.pumpAndSettle();
+
+      expect(selected?.label, 'Music');
+      expect(find.text('Music'), findsNothing);
+    });
+
+    testWidgets('opens and closes through GlassMenuController', (
+      WidgetTester tester,
+    ) async {
+      final controller = GlassMenuController();
+      addTearDown(controller.dispose);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Center(
+              child: GlassPopupMenuButton(
+                controller: controller,
+                items: items,
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(controller.isOpen, isFalse);
+
+      final opening = controller.open();
+      await tester.pumpAndSettle();
+      await opening;
+
+      expect(controller.isOpen, isTrue);
+      expect(find.text('Heart'), findsOneWidget);
+
+      final closing = controller.close();
+      await tester.pumpAndSettle();
+      await closing;
+
+      expect(controller.isOpen, isFalse);
+      expect(find.text('Heart'), findsNothing);
+    });
+
+    testWidgets('works with any widget as the trigger', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Center(
+              child: GlassPopupMenu(
+                items: items,
+                liftedChild: const Icon(Icons.add),
+                child: Container(
+                  width: 64,
+                  height: 64,
+                  color: Colors.purple,
+                  child: const Icon(Icons.add),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.byType(GlassPopupMenu));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Heart'), findsOneWidget);
+    });
+
+    test('GlassMenuStyle resolves light/dark defaults and copies', () {
+      const style = GlassMenuStyle(menuWidth: 240, speed: 0.5);
+      final copy = style.copyWith(fontSize: 15);
+
+      expect(copy.menuWidth, 240);
+      expect(copy.speed, 0.5);
+      expect(copy.fontSize, 15);
+
+      final light = style.resolve(Brightness.light);
+      final dark = style.resolve(Brightness.dark);
+      expect(light.menuColor, isNot(dark.menuColor));
+      expect(light.labelColor, const Color(0xFF1C1C1E));
+      expect(light.dotsColor, const Color(0xFF2B2B33));
+      expect(dark.dotsColor, const Color(0xFFEDEDED));
+    });
+  });
 }

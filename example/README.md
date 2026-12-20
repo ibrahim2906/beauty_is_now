@@ -4,6 +4,7 @@ This example demonstrates how to use the `beauty_is_now` package widgets:
 - `BeautySegmentedBar` (Fluid interactive segmented control)
 - `BeautyWindow` / `showBeautyWindow` (Glassmorphic modal dialog with close and confirm buttons)
 - `BeautyNavBar` (Draggable navigation bar with spring physics)
+- `GlassPopupMenuButton` / `GlassPopupMenu` (Apple-style liquid-glass pop-up menu)
 
 ## Running the Example
 
