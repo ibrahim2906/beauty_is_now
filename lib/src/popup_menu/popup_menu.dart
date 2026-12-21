@@ -37,6 +37,12 @@ class GlassMenuController extends ChangeNotifier {
 ///
 /// If [child] has its own tap handling (e.g. an `ElevatedButton`), set
 /// [triggerOnTap] to false and call `controller.open()` from its callback.
+///
+/// By default a frosted glass disc lifts from the trigger while it is pressed
+/// and morphs into the menu. Set [showLiftedBackground] to `false` to skip the
+/// disc: the trigger's icon (see [liftedChild]) still lifts, and the glass
+/// only appears while it grows into the menu (and vanishes again while it
+/// collapses), so no leftover disc is ever drawn behind the icon.
 class GlassPopupMenu extends StatefulWidget {
   const GlassPopupMenu({
     super.key,
@@ -50,6 +56,7 @@ class GlassPopupMenu extends StatefulWidget {
     this.triggerBorderRadius,
     this.triggerOnTap = true,
     this.enabled = true,
+    this.showLiftedBackground = true,
     this.onOpened,
     this.onClosed,
     this.onSelected,
@@ -83,6 +90,16 @@ class GlassPopupMenu extends StatefulWidget {
   /// false = don't attach a tap handler to [child]; use the [controller].
   final bool triggerOnTap;
   final bool enabled;
+
+  /// Whether the frosted glass disc (blur, tint, rim, shadow) is drawn behind
+  /// the trigger while it is pressed / lifted and while the menu collapses
+  /// back. Defaults to `true` (unchanged behaviour).
+  ///
+  /// When `false`, no disc is drawn at rest, on press or at the end of the
+  /// collapse; the glass fades in only as it grows into the menu. If
+  /// [liftedChild] is null, [child] is lifted instead so the trigger never
+  /// disappears while pressed.
+  final bool showLiftedBackground;
   final VoidCallback? onOpened;
   final VoidCallback? onClosed;
   final ValueChanged<GlassMenuItem>? onSelected;
@@ -108,6 +125,7 @@ class _Look {
     required this.iconAlpha,
     required this.iconBlur,
     required this.iconScale,
+    required this.glass,
   });
 
   final Rect rect;
@@ -121,6 +139,10 @@ class _Look {
   final double iconAlpha;
   final double iconBlur;
   final double iconScale;
+
+  /// 0..1 visibility of the glass (blur included). Always 1 unless
+  /// `showLiftedBackground` is false.
+  final double glass;
 }
 
 class GlassPopupMenuState extends State<GlassPopupMenu>
@@ -150,6 +172,12 @@ class GlassPopupMenuState extends State<GlassPopupMenu>
   EdgeInsets _safe = EdgeInsets.zero;
   late ResolvedGlassStyle _rs = widget.style.resolve(Brightness.light);
 
+  // Inherited values are read ONLY in didChangeDependencies (never from a
+  // gesture / animation callback), so this State registers its dependencies
+  // at the one place Flutter expects it.
+  Brightness _brightness = Brightness.light;
+  EdgeInsets _mqPadding = EdgeInsets.zero;
+
   bool get isOpen => _stage == _Stage.open || _stage == _Stage.opening;
 
   // ------------------------------------------------------------------ life
@@ -158,6 +186,13 @@ class GlassPopupMenuState extends State<GlassPopupMenu>
     super.initState();
     widget.controller?._state = this;
     _press.addStatusListener(_onPressStatus);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _brightness = Theme.of(context).brightness;
+    _mqPadding = MediaQuery.maybeOf(context)?.padding ?? EdgeInsets.zero;
   }
 
   @override
@@ -224,6 +259,7 @@ class GlassPopupMenuState extends State<GlassPopupMenu>
 
   // ---------------------------------------------------------------- opening
   bool _prepare() {
+    if (!mounted) return false;
     final box = context.findRenderObject();
     if (box is! RenderBox || !box.attached || !box.hasSize) return false;
     final overlay = Overlay.maybeOf(context, rootOverlay: true);
@@ -234,8 +270,8 @@ class GlassPopupMenuState extends State<GlassPopupMenu>
     final topLeft = box.localToGlobal(Offset.zero, ancestor: overlayBox);
     _trigger = topLeft & box.size;
     _screen = overlayBox.size;
-    _safe = MediaQuery.of(context).padding;
-    _rs = widget.style.resolve(Theme.of(context).brightness);
+    _safe = _mqPadding;
+    _rs = widget.style.resolve(_brightness);
     _menu = _computeMenuRect();
     GlassPerf.ensureStarted();
     _q = GlassPerf.resolve(widget.style.quality);
@@ -318,7 +354,7 @@ class GlassPopupMenuState extends State<GlassPopupMenu>
   }
 
   bool _startPress() {
-    if (!widget.enabled || _stage != _Stage.idle) return false;
+    if (!mounted || !widget.enabled || _stage != _Stage.idle) return false;
     if (!_prepare()) return false;
     _hover.value = -1;
     _pendingClose = false;
@@ -334,7 +370,7 @@ class GlassPopupMenuState extends State<GlassPopupMenu>
 
   /// Opens the menu (runs the press-lift first if the user did not press).
   Future<void> open() async {
-    if (!widget.enabled) return;
+    if (!mounted || !widget.enabled) return;
     if (_stage == _Stage.idle) {
       if (!_startPress()) return;
     }
@@ -478,6 +514,9 @@ class GlassPopupMenuState extends State<GlassPopupMenu>
     double iconAlpha = 1.0;
     double iconBlur = 0.0;
     double iconScale = 1.0;
+    // 1 = glass fully visible. Only lowered when showLiftedBackground is false.
+    double glass = 1.0;
+    final hideLifted = !widget.showLiftedBackground;
 
     if (_stage == _Stage.pressing) {
       final k = Curves.easeOutCubic.transform(clamp01(_press.value));
@@ -492,6 +531,7 @@ class GlassPopupMenuState extends State<GlassPopupMenu>
       shadows = rs.buttonShadows;
       rim = scaleAlpha(rs.rimColor, 0.0);
       iconScale = sc;
+      if (hideLifted) glass = 0.0;
     } else if (_stage == _Stage.closing) {
       final f = GlassMotion.close(_anim.value * GlassMotion.closeMs);
       final to = _trigger;
@@ -510,6 +550,8 @@ class GlassPopupMenuState extends State<GlassPopupMenu>
       contentBlur = f.contentBlur;
       iconAlpha = f.iconAlpha;
       iconBlur = f.iconBlur;
+      // glass shrinks away together with the menu: gone once it is button-sized
+      if (hideLifted) glass = 1.0 - clamp01(f.wp);
     } else {
       // opening / open
       final f = GlassMotion.open(_anim.value * GlassMotion.openMs);
@@ -537,6 +579,8 @@ class GlassPopupMenuState extends State<GlassPopupMenu>
       iconAlpha = f.iconAlpha;
       iconBlur = f.iconBlur;
       iconScale = s.pressScale;
+      // glass grows out of the icon together with the menu
+      if (hideLifted) glass = clamp01(f.wp);
     }
 
     radius = math.min(radius, rect.shortestSide / 2);
@@ -553,11 +597,17 @@ class GlassPopupMenuState extends State<GlassPopupMenu>
       rim = scaleAlpha(rim, disc);
       shadows = scaleShadows(shadows, disc);
     }
+    if (glass < 1.0) {
+      fill = scaleAlpha(fill, glass);
+      rim = scaleAlpha(rim, glass);
+      shadows = scaleShadows(shadows, glass);
+    }
     return _Look(
       rect: rect,
       radius: radius,
       fill: fill,
-      boost: boost * disc,
+      glass: glass,
+      boost: boost * disc * glass,
       rim: rim,
       shadows: shadows,
       contentAlpha: contentAlpha,
@@ -579,6 +629,10 @@ class GlassPopupMenuState extends State<GlassPopupMenu>
   Widget _buildLayers(BuildContext context) {
     final look = _look();
     final rs = _rs;
+    // The widget that lifts with the glass. Without a glass disc the trigger
+    // itself is lifted, so it never vanishes while pressed.
+    final lifted = widget.liftedChild ??
+        (widget.showLiftedBackground ? null : widget.child);
 
     return Stack(
       fit: StackFit.expand,
@@ -603,13 +657,14 @@ class GlassPopupMenuState extends State<GlassPopupMenu>
               boost: clamp01(look.boost),
               rim: look.rim,
               shadows: look.shadows,
-              blurSigma: GlassPerf.blur(_q, widget.style.blurSigma),
+              blurSigma:
+                  GlassPerf.blur(_q, widget.style.blurSigma) * look.glass,
             ),
           ),
         ),
 
         // the button's own icon, lifted with the glass
-        if (look.iconAlpha > 0.01 && widget.liftedChild != null)
+        if (look.iconAlpha > 0.01 && lifted != null)
           Positioned.fromRect(
             rect: Rect.fromCenter(
               center: look.rect.center,
@@ -627,7 +682,7 @@ class GlassPopupMenuState extends State<GlassPopupMenu>
                       child: SizedBox(
                         width: _trigger.width,
                         height: _trigger.height,
-                        child: Center(child: widget.liftedChild),
+                        child: Center(child: lifted),
                       ),
                     ),
                   ),
@@ -840,6 +895,16 @@ class GlassPopupMenuState extends State<GlassPopupMenu>
 
 /// Ready-made button + menu: a [GlassMenuButton] wrapped in a
 /// [GlassPopupMenu]. [size], [width], [height] and [borderRadius] are free.
+///
+/// Pass `showBackground: false` for an icon-only trigger (no frosted circle):
+///
+/// ```dart
+/// GlassPopupMenuButton(
+///   showBackground: false,
+///   icon: const Icon(Icons.more_horiz, color: Colors.white),
+///   items: const [GlassMenuItem(label: 'Edit', icon: Icons.edit)],
+/// )
+/// ```
 class GlassPopupMenuButton extends StatelessWidget {
   const GlassPopupMenuButton({
     super.key,
@@ -852,6 +917,8 @@ class GlassPopupMenuButton extends StatelessWidget {
     this.style = const GlassMenuStyle(),
     this.controller,
     this.enabled = true,
+    this.showBackground = true,
+    this.showLiftedBackground,
     this.menuBuilder,
     this.menuSize,
     this.onOpened,
@@ -870,6 +937,16 @@ class GlassPopupMenuButton extends StatelessWidget {
   final GlassMenuStyle style;
   final GlassMenuController? controller;
   final bool enabled;
+
+  /// Whether the frosted glass circle / pill is drawn behind the icon.
+  /// Defaults to `true`. With `false` only [icon] is shown (the full
+  /// [size] / [width] x [height] box is still tappable), and no glass disc
+  /// is drawn while pressing, lifting or collapsing either.
+  final bool showBackground;
+
+  /// Overrides [showBackground] for the lift / morph animation only.
+  /// null (default) = follows [showBackground].
+  final bool? showLiftedBackground;
   final Widget Function(BuildContext context, VoidCallback close)? menuBuilder;
   final Size? menuSize;
   final VoidCallback? onOpened;
@@ -896,12 +973,14 @@ class GlassPopupMenuButton extends StatelessWidget {
       onClosed: onClosed,
       onSelected: onSelected,
       triggerBorderRadius: radius,
+      showLiftedBackground: showLiftedBackground ?? showBackground,
       liftedChild: content,
       child: GlassMenuButton(
         width: w,
         height: h,
         borderRadius: radius,
         style: style,
+        showBackground: showBackground,
         child: content,
       ),
     );

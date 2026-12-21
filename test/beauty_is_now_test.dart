@@ -337,6 +337,135 @@ void main() {
       expect(find.text('Heart'), findsOneWidget);
     });
 
+    testWidgets('draws the glass circle by default', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Center(child: GlassPopupMenuButton(items: items)),
+          ),
+        ),
+      );
+
+      expect(
+        find.descendant(
+          of: find.byType(GlassMenuButton),
+          matching: find.byType(GlassSurface),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets(
+        'showBackground: false draws no glass at rest and keeps the '
+        'tap area', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Center(
+              child: GlassPopupMenuButton(
+                showBackground: false,
+                size: 40,
+                icon: const Icon(Icons.more_horiz),
+                items: items,
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(find.byType(GlassSurface), findsNothing);
+      expect(find.byIcon(Icons.more_horiz), findsOneWidget);
+      expect(tester.getSize(find.byType(GlassMenuButton)), const Size(40, 40));
+    });
+
+    testWidgets(
+        'showBackground: false opens, selects and closes without a '
+        'glass disc', (tester) async {
+      GlassMenuItem? selected;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Center(
+              child: GlassPopupMenuButton(
+                showBackground: false,
+                icon: const Icon(Icons.more_horiz),
+                items: items,
+                onSelected: (item) => selected = item,
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.byType(GlassPopupMenuButton));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Heart'), findsOneWidget);
+      // the menu itself is frosted glass
+      expect(
+        tester.widget<GlassSurface>(find.byType(GlassSurface)).fill.alpha,
+        greaterThan(0),
+      );
+
+      await tester.tap(find.text('Music'));
+      await tester.pumpAndSettle();
+
+      expect(selected?.label, 'Music');
+      expect(find.text('Music'), findsNothing);
+      expect(find.byType(GlassSurface), findsNothing);
+    });
+
+    testWidgets(
+        'showBackground: false never paints a disc while lifting or '
+        'collapsing', (tester) async {
+      final controller = GlassMenuController();
+      addTearDown(controller.dispose);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Center(
+              child: GlassPopupMenuButton(
+                controller: controller,
+                showBackground: false,
+                icon: const Icon(Icons.more_horiz),
+                items: items,
+              ),
+            ),
+          ),
+        ),
+      );
+
+      // pressing / lifting: the glass layer is fully transparent, no blur
+      final opening = controller.open();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 40));
+      final lifted = tester.widget<GlassSurface>(find.byType(GlassSurface));
+      expect(lifted.fill.alpha, 0);
+      expect(lifted.blurSigma, lessThanOrEqualTo(0.1));
+      expect(
+        lifted.shadows.every((s) => s.color.alpha == 0),
+        isTrue,
+      );
+      await tester.pumpAndSettle();
+      await opening;
+      expect(controller.isOpen, isTrue);
+
+      // collapsing: once it is button-sized again the glass is gone
+      final closing = controller.close();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      final collapsed = tester.widget<GlassSurface>(find.byType(GlassSurface));
+      expect(collapsed.fill.alpha, 0);
+      expect(collapsed.blurSigma, lessThanOrEqualTo(0.1));
+      await tester.pumpAndSettle();
+      await closing;
+
+      expect(controller.isOpen, isFalse);
+      expect(find.byType(GlassSurface), findsNothing);
+    });
+
     test('GlassMenuStyle resolves light/dark defaults and copies', () {
       const style = GlassMenuStyle(menuWidth: 240, speed: 0.5);
       final copy = style.copyWith(fontSize: 15);

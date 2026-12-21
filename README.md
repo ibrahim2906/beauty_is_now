@@ -386,10 +386,45 @@ GlassPopupMenuButton(
 )
 ```
 
+#### 4. Icon only, no glass circle (optional)
+
+The frosted circle behind the trigger is on by default. Turn it off with `showBackground: false` and only your icon is drawn. The tap area keeps its full `size` / `width` x `height`, and the menu still lifts from the icon and morphs into the frosted menu.
+
+```dart
+// With the glass circle (default)
+GlassPopupMenuButton(
+  items: const [GlassMenuItem(label: 'Edit', icon: Icons.edit)],
+)
+
+// Icon only - no circle, blur, tint, border or shadow behind it
+GlassPopupMenuButton(
+  showBackground: false,
+  size: 40, // tap area stays 40 x 40
+  icon: const Icon(Icons.more_horiz, color: Colors.white),
+  items: const [GlassMenuItem(label: 'Edit', icon: Icons.edit)],
+)
+```
+
+Using `GlassPopupMenu` with your own trigger? Pass `showLiftedBackground: false` so no glass disc is drawn while the trigger is pressed or collapsing (if you give no `liftedChild`, the trigger itself is lifted):
+
+```dart
+GlassPopupMenu(
+  showLiftedBackground: false,
+  items: const [GlassMenuItem(label: 'Share', icon: Icons.ios_share)],
+  child: const Icon(Icons.more_horiz, size: 24),
+)
+```
+
+| Option | Where | Default | What it does |
+| --- | --- | --- | --- |
+| `showBackground` | `GlassPopupMenuButton`, `GlassMenuButton` | `true` | Draw (or hide) the glass circle / pill behind the icon. |
+| `showLiftedBackground` | `GlassPopupMenuButton` (nullable), `GlassPopupMenu` | follows `showBackground` / `true` | Draw (or hide) the glass disc while the trigger is pressed, lifted and collapsing. |
+
 | I want to... | Use |
 | --- | --- |
 | Change button size or shape | `GlassPopupMenuButton(size: 52)` or `width: 170, height: 56, borderRadius: 20` |
 | Replace the three dots | `icon: Icon(Icons.more_horiz)` |
+| Hide the glass circle behind the icon | `showBackground: false` |
 | Change menu width, rows or radius | `GlassMenuStyle(menuWidth: 240, rowHeight: 44, menuRadius: 28)` |
 | Change animation speed | Default is `0.7`; use `GlassMenuStyle(speed: 0.5)` for slower, `1.0` for the reference speed, `2.0` for faster |
 | Change backdrop blur | `GlassMenuStyle(blurSigma: 10)` |

@@ -12,6 +12,10 @@ import 'style.dart';
 /// Size and shape are completely free: pass [size] for a circle, or
 /// [width] / [height] / [borderRadius] for anything else. Put any widget in
 /// [child] to replace the dots.
+///
+/// Set [showBackground] to `false` for an icon-only button: no frosted disc,
+/// blur, tint, rim or shadow is drawn, but the button keeps its full
+/// [size] / [width] x [height] tap area.
 class GlassMenuButton extends StatelessWidget {
   const GlassMenuButton({
     super.key,
@@ -21,6 +25,7 @@ class GlassMenuButton extends StatelessWidget {
     this.borderRadius,
     this.child,
     this.style = const GlassMenuStyle(),
+    this.showBackground = true,
   });
 
   /// Diameter when [width]/[height] are not given.
@@ -35,12 +40,28 @@ class GlassMenuButton extends StatelessWidget {
   final Widget? child;
   final GlassMenuStyle style;
 
+  /// Whether the frosted glass (blur, tint, rim and shadow) is drawn behind
+  /// the content. Defaults to `true`. When `false` only the content is shown;
+  /// the widget still occupies the full [size] / [width] x [height] box so the
+  /// tap target does not shrink.
+  final bool showBackground;
+
   @override
   Widget build(BuildContext context) {
     final rs = style.resolve(Theme.of(context).brightness);
     final w = width ?? size;
     final h = height ?? size;
     final radius = borderRadius ?? math.min(w, h) / 2;
+    if (!showBackground) {
+      return SizedBox(
+        width: w,
+        height: h,
+        child: Center(
+          child:
+              child ?? GlassMenuDots(size: math.min(w, h), color: rs.dotsColor),
+        ),
+      );
+    }
     return SizedBox(
       width: w,
       height: h,

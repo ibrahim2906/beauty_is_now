@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## 1.6.0
+
+* Added `showBackground` (default `true`) to `GlassPopupMenuButton` and `GlassMenuButton`: set it to `false` for an icon-only trigger with no frosted circle, blur, tint, border or shadow. The full `size` / `width` x `height` tap area is kept.
+* Added `showLiftedBackground` to `GlassPopupMenu` (default `true`) and `GlassPopupMenuButton` (nullable, follows `showBackground`): controls whether a glass disc is drawn while the trigger is pressed, lifted and collapsing. When hidden, the glass fades in only as it grows into the menu and fades out as it shrinks back, so no leftover disc flashes behind the icon. Without a `liftedChild` the trigger itself is lifted.
+* Defaults are unchanged: existing code looks and behaves exactly as before.
+* Hardened `GlassPopupMenu`: the theme brightness and screen padding are now read in `didChangeDependencies` instead of from gesture callbacks, and `open()` / press handling ignore calls on an unmounted state.
+
 ## 1.5.2
 
 * Changed the default value of `GlassMenuStyle.speed` from `1.0` to `0.7` for a smoother pop-up menu animation. You can still pass `speed: 1.0` for the previous speed or any other positive value.

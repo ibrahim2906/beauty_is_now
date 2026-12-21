@@ -131,7 +131,8 @@ class _BeautyWindowState extends State<BeautyWindow>
     final bottomInset = mediaQuery.viewInsets.bottom;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    final shouldShowConfirm = widget.showConfirmButton ?? (widget.onConfirm != null);
+    final shouldShowConfirm =
+        widget.showConfirmButton ?? (widget.onConfirm != null);
 
     return AnimatedPadding(
       padding: EdgeInsets.only(bottom: bottomInset),
@@ -187,7 +188,8 @@ class _BeautyWindowState extends State<BeautyWindow>
                               onVerticalDragEnd: _onDragEnd,
                               child: Center(
                                 child: Padding(
-                                  padding: const EdgeInsets.only(top: 2, bottom: 12),
+                                  padding:
+                                      const EdgeInsets.only(top: 2, bottom: 12),
                                   child: Container(
                                     width: 48,
                                     height: 5,
@@ -236,7 +238,8 @@ class _BeautyWindowState extends State<BeautyWindow>
                                       ),
                                     ),
                                   ),
-                                if (widget.title == null && widget.leading == null)
+                                if (widget.title == null &&
+                                    widget.leading == null)
                                   const Spacer(),
 
                                 // Action Buttons (X close button and/or Blue Check button)
@@ -274,11 +277,13 @@ class _BeautyWindowState extends State<BeautyWindow>
                                     setState(() {
                                       _dragOffset = math.max(
                                         0.0,
-                                        _dragOffset - notification.overscroll * 0.7,
+                                        _dragOffset -
+                                            notification.overscroll * 0.7,
                                       );
                                     });
                                   }
-                                } else if (notification is ScrollEndNotification) {
+                                } else if (notification
+                                    is ScrollEndNotification) {
                                   if (_dragOffset > 0) {
                                     if (_dragOffset > 80.0) {
                                       if (widget.onClose != null) {
